@@ -2287,6 +2287,106 @@ $("editReset").onclick=function(){
  },{passive:true});
 })();
 
+
+/* ---------- server sync (Supabase, quota-safe) ----------
+   Orders, settings and menu live on the server so a customer order
+   reaches the owner on any device. Polling is slow (15s only while
+   Admin/Track is open, otherwise once a minute) so free limits
+   never burn the way Wake & Crave's storage did. */
+var SB_URL="https://aqhxcwhjnwmidukeksjr.supabase.co";
+var SB_KEY="sb_publishable_VEI0ATLeyTu_nMdMcezg4A_Nv9Eadz9";
+var sbBusy=false,sbPushTimer=null,sbTick=0,sbKnownIds={};
+function sbFetch(path,opts){
+ opts=opts||{};opts.headers=Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},opts.headers||{});
+ return fetch(SB_URL+"/rest/v1/ary_kv"+path,opts).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()});
+}
+function sbGet(key){return sbFetch("?key=eq."+encodeURIComponent(key)+"&select=value").then(function(rows){return rows&&rows[0]?rows[0].value:null})}
+function sbSet(key,value){
+ return sbFetch("",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+  body:JSON.stringify({key:key,value:value,updated_at:new Date().toISOString()})}).catch(function(){});
+}
+function myOrderIds(){try{return JSON.parse(localStorage.getItem("ary_my_orders")||"[]")}catch(e){return[]}}
+function rememberMyOrder(id){var a=myOrderIds();if(a.indexOf(id)<0){a.push(id);try{localStorage.setItem("ary_my_orders",JSON.stringify(a.slice(-50)))}catch(e){}}}
+function pushOrders(){
+ clearTimeout(sbPushTimer);
+ sbPushTimer=setTimeout(function(){
+  var clean=orders.slice(0,200).map(function(o){var c=clone(o);delete c.unseen;return c});
+  sbSet("orders",{orders:clean,seq:orderSeq});
+ },400);
+}
+function stripMenu(m){
+ return m.map(function(c){
+  return {name:c.name,items:c.items.map(function(it){
+   return {name:it.name,price:it.price,from:!!it.from,desc:it.desc||"",variations:it.variations||[]};
+  })};
+ });
+}
+function pushSettingsMenu(){
+ var st=clone(settings);if(st.logo&&st.logo.length>200000)st.logo="";
+ sbSet("settings",st);sbSet("menu",stripMenu(MENU));
+}
+function pullOrders(first){
+ if(sbBusy)return;sbBusy=true;
+ sbGet("orders").then(function(v){
+  sbBusy=false;if(!v||!v.orders)return;
+  var mine=myOrderIds(),byId={},changed=false;
+  orders.forEach(function(o){byId[o.id]=o});
+  v.orders.forEach(function(so){
+   var lo=byId[so.id];
+   if(!lo){
+    orders.push(so);changed=true;
+    if(!first&&mine.indexOf(so.id)<0&&so.status==="New")onNewOrder(so);
+   }else{
+    var was=lo.status,unseen=lo.unseen;
+    Object.assign(lo,so);lo.unseen=unseen;
+    if(was!==so.status){
+     changed=true;
+     if(mine.indexOf(so.id)>=0&&so.status==="Delivered"&&was!=="Delivered")showReviewPrompt(lo);
+     if(mine.indexOf(so.id)>=0&&so.status==="Cancelled"&&was!=="Cancelled")showCancelled(lo);
+    }
+   }
+   var n=parseInt(String(so.id).replace(/\D/g,""),10);if(n>orderSeq)orderSeq=n;
+  });
+  orders.sort(function(a,b){return b.createdAt-a.createdAt});
+  if(changed){
+   if($("adminPanel").classList.contains("on"))renderAdminOrders();
+   renderMyOrders();
+   if(trackSelected)renderTrackDetail(trackSelected);
+   updateOrdersBadge();
+  }
+ }).catch(function(){sbBusy=false});
+}
+function pullSettingsMenu(){
+ sbGet("settings").then(function(v){if(v){Object.assign(settings,v);applySettings();if($("setMinutes"))fillSettings()}}).catch(function(){});
+ sbGet("menu").then(function(v){
+  if(!v||!v.length)return;
+  var imgByName={};
+  MENU.forEach(function(c){c.items.forEach(function(it){imgByName[it.name]=it.img})});
+  MENU=v.map(function(c){return {name:c.name,items:c.items.map(function(it){
+   return {name:it.name,price:it.price,from:!!it.from,desc:it.desc||"",img:imgByName[it.name]||(typeof DISH_IMG!=="undefined"?DISH_IMG[it.name]:"")||"",variations:it.variations||[]}})}});
+  draftMenu=clone(MENU);
+  renderSlider();renderDeals();renderTabs();renderMenu();
+ }).catch(function(){});
+}
+var _createOrder=createOrder;
+createOrder=function(cust,channel){
+ var o=_createOrder(cust,channel);
+ if(o){rememberMyOrder(o.id);sbKnownIds[o.id]=1;pushOrders()}
+ return o;
+};
+var _setOrderStatus=setOrderStatus;
+setOrderStatus=function(o,status){_setOrderStatus(o,status);pushOrders()};
+["setSave","editSave","editReset"].forEach(function(id){
+ var el=$(id);if(el)el.addEventListener("click",function(){setTimeout(pushSettingsMenu,50)});
+});
+pullOrders(true);pullSettingsMenu();
+setInterval(function(){
+ sbTick++;
+ var active=$("adminPanel").classList.contains("on")||$("trackModal").classList.contains("on");
+ if(active||sbTick%4===0)pullOrders(false);
+ if(sbTick%4===0)pullSettingsMenu();
+},15000);
+
 /* init */
 renderSlider();renderDeals();renderTabs();renderMenu();renderCart();applySettings();
 </script>
