@@ -1553,7 +1553,8 @@ function orderSummary(o){
  return o.items.map(function(i){return i.qty+" x "+i.name+(i.variant?" ("+i.variant+")":"")}).join(", ");
 }
 function renderMyOrders(){
- var mine=orders.filter(function(o){return !o.hiddenFromMy});
+ var myIds=[];try{myIds=myOrderIds()}catch(e){}
+ var mine=orders.filter(function(o){return !o.hiddenFromMy&&myIds.indexOf(o.id)>=0});
  $("myOrders").innerHTML=mine.length?mine.map(function(o){
   return '<button class="order-card" data-track="'+o.id+'"><b>'+o.id+'</b> <span class="status-pill '+pillClass(o.status)+'">'+statusLabel(o.status)+'</span>'
   +'<span>'+esc(orderSummary(o))+' · '+rs(o.total)+' · '+fmtTime(o.createdAt)+'</span>'
@@ -1563,7 +1564,8 @@ function renderMyOrders(){
  $("myOrders").querySelectorAll("[data-track]").forEach(function(b){b.onclick=function(){renderTrackDetail(b.getAttribute("data-track"))}});
 }
 function renderTrackDetail(id){
- var o=orders.filter(function(x){return x.id.toLowerCase()===String(id).trim().toLowerCase()})[0];
+ var myIds2=[];try{myIds2=myOrderIds()}catch(e){}
+ var o=orders.filter(function(x){return myIds2.indexOf(x.id)>=0&&x.id.toLowerCase()===String(id).trim().toLowerCase()})[0];
  if(!o){$("trackDetail").innerHTML='<p class="empty">No order found with that ID on this device.</p>';trackSelected=null;return}
  trackSelected=o.id;
  var steps=["Received","Preparing","On the way","Delivered"];
