@@ -228,6 +228,14 @@ footer{margin-top:60px;border-top:1px solid var(--line);background:rgba(22,18,16
 @media(max-width:380px){.price{font-size:15px}.hbtns .btn{padding:8px 8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
+<style id="mobile-perf">
+@media (max-width:760px){
+ .ht-plate{will-change:transform,opacity;box-shadow:none!important}
+ .ht-plate img.blur{display:none!important}
+ .ht-plate .shade{opacity:.45}
+ *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+</style>
 </head>
 <style>
 /* Rotating half-table: dark elegant table, blurred vibrant backdrop, black plates.
@@ -1243,7 +1251,7 @@ function htAnimate(){
  if(htAnim)cancelAnimationFrame(htAnim);
  var from=htRot,to=htTarget,dist=Math.abs(to-from);
  if(htReduced||dist<0.001){htRot=to;htAnim=null;htLayout();return}
- var dur=Math.min(1600,680+430*dist),start=performance.now();
+ var dur=window.innerWidth<=760?Math.min(850,400+240*dist):Math.min(1600,680+430*dist),start=performance.now();
  function frame(now){
   var t=Math.min(1,(now-start)/dur);
   var e=t*t*t*(t*(t*6-15)+10);                 /* smootherstep: gentle in/out */
