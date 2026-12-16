@@ -953,14 +953,14 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
    <label for="reviewDraft">Your review draft</label>
    <textarea id="reviewDraft" rows="4" aria-label="Your review draft"></textarea>
   </div>
-  <button type="button" class="btn btn-ember" id="reviewSubmit">Copy review &amp; open Foodpanda ★</button>
-  <p class="review-steps">On Foodpanda: <b>paste</b> the review, <b>tap your stars</b>, then press <b>Post</b>. It counts as a real review there and helps Aryana a lot.</p>
+  <button type="button" class="btn btn-ember" id="reviewSubmit">Copy review &amp; open Google ★</button>
+  <p class="review-steps">On Google: <b>paste</b> the review, <b>tap your stars</b>, then press <b>Post</b>. It counts as a real review there and helps Aryana a lot.</p>
   <button type="button" class="btn btn-ghost" data-close-modal>Maybe later</button>
  </div>
  <div class="enjoy-thanks" id="reviewThanks" aria-live="polite">
   <div class="enjoy-check" aria-hidden="true">✓</div>
   <h3 class="enjoy-title">Thank you!</h3>
-  <p class="enjoy-note" id="reviewThanksText">Your review is copied. On Foodpanda, paste it, tap your stars and press Post.</p>
+  <p class="enjoy-note" id="reviewThanksText">Your review is copied. On Google, paste it, tap your stars and press Post.</p>
   <div class="review-draft" id="reviewThanksDraftWrap" hidden>
    <label for="reviewThanksDraft">Copy this review</label>
    <textarea id="reviewThanksDraft" rows="4" aria-label="Copy this review"></textarea>
@@ -1675,7 +1675,7 @@ function onNewOrder(o){
    Order history. The draft is ready-written and editable; the button
    copies it and opens Aryana's Foodpanda reviews page so the customer
    can paste, tap their stars and post, then sees a thank-you state. */
-var FOODPANDA_REVIEWS="https://www.foodpanda.pk/restaurant/n7kq/pak-afghan-aryana-hotel/reviews";
+var GOOGLE_REVIEW="https://www.google.com/maps/search/?api=1&query=Pak+Afghan+Aryana+Restaurant+College+Chowk+Mandian+Abbottabad";
 var reviewRating=5,reviewDraftEdited=false,reviewOrder=null;
 function draftReviewText(o,rating){
  var items=o?o.items.map(function(i){return i.name}).join(", "):"";
@@ -1698,6 +1698,10 @@ function paintReviewStars(){
  });
 }
 function showReviewPrompt(o){
+ /* Customer only: never in Admin, only the device that ordered. */
+ var ap=$("adminPanel");
+ if(ap&&(ap.classList.contains("on")||ap.offsetParent!==null))return;
+ try{if(myOrderIds().indexOf(o.id)<0)return}catch(e){return}
  reviewOrder=o;reviewRating=5;reviewDraftEdited=false;
  /* Timer stops and disappears; tracking closes; order stays in history. */
  closeModal("trackModal");closeModal("placedModal");
@@ -1738,11 +1742,11 @@ $("reviewSubmit").addEventListener("click",function(){
  if(!text){toast("Write your review first");$("reviewDraft").focus();return}
  var copying=copyReviewDraft(text);
  /* Open Foodpanda inside the same tap so the browser does not block it. */
- window.open(FOODPANDA_REVIEWS,"_blank");
+ window.open(GOOGLE_REVIEW,"_blank");
  copying.then(function(copied){
   $("reviewThanksText").textContent=copied
-   ?"Your "+reviewRating+"-star review is copied. On Foodpanda, paste it, tap "+reviewRating+" star"+(reviewRating>1?"s":"")+" and press Post — thank you for supporting Aryana!"
-   :"Foodpanda is open, but copying was blocked here. Copy the review below, then paste it on Foodpanda, tap your stars and press Post.";
+   ?"Your "+reviewRating+"-star review is copied. On Google, paste it, tap "+reviewRating+" star"+(reviewRating>1?"s":"")+" and press Post — thank you for supporting Aryana!"
+   :"Google is open, but copying was blocked here. Copy the review below, then paste it on Google, tap your stars and press Post.";
   /* If copying was blocked, keep the draft visible in the thank-you
      state so the customer can still copy it by hand. */
   $("reviewThanksDraft").value=text;
@@ -1750,7 +1754,7 @@ $("reviewSubmit").addEventListener("click",function(){
   $("reviewMain").style.display="none";
   $("reviewThanks").classList.add("on");
   if(!copied){$("reviewThanksDraft").focus();$("reviewThanksDraft").select()}
-  toast(copied?"Review copied — paste it on Foodpanda":"Foodpanda opened — copy your review below");
+  toast(copied?"Review copied — paste it on Google":"Google opened — copy your review below");
  });
 });
 
