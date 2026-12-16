@@ -1601,6 +1601,10 @@ $("trackBtn").onclick=function(){openTrack()};
 $("trackLookup").onclick=function(){var v=$("trackInput").value.trim();if(v)renderTrackDetail(v);else toast("Enter your order ID")};
 var cancelPopupTimer=null;
 function showCancelled(o){
+ /* Customer only: never in Admin, only the device that ordered. */
+ var ap2=$("adminPanel");
+ if(ap2&&(ap2.classList.contains("on")||ap2.offsetParent!==null))return;
+ try{if(myOrderIds().indexOf(o.id)<0)return}catch(e){return}
  $("cancelledSub").textContent="Order "+o.id+" · "+rs(o.total);
  $("cancelledReason").textContent=o.cancelReason?("Reason: "+o.cancelReason):"Please contact Aryana on 0335-9110000 for details.";
  openModal("cancelledModal");
@@ -2387,7 +2391,7 @@ setOrderStatus=function(o,status){_setOrderStatus(o,status);pushOrders()};
 pullOrders(true);pullSettingsMenu();
 setInterval(function(){
  sbTick++;
- var active=$("adminPanel").classList.contains("on")||$("trackModal").classList.contains("on");
+ var active=$("adminPanel").classList.contains("on")||$("trackModal").classList.contains("on")||myOrderIds().length>0;
  if(active||sbTick%4===0)pullOrders(false);
  if(sbTick%4===0)pullSettingsMenu();
 },15000);
