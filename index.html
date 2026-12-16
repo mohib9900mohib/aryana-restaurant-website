@@ -229,12 +229,8 @@ footer{margin-top:60px;border-top:1px solid var(--line);background:rgba(22,18,16
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 <style id="mobile-perf">
-@media (max-width:760px){
- .ht-plate{will-change:transform,opacity;box-shadow:none!important}
- .ht-plate img.blur{display:none!important}
- .ht-plate .shade{opacity:.45}
- *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-}
+.ht-plate{will-change:transform,opacity;backface-visibility:hidden}
+.ht-plate img{backface-visibility:hidden}
 </style>
 </head>
 <style>
@@ -1230,6 +1226,7 @@ function htLayout(){
   p._blur.style.opacity=(blurAmt*0.97).toFixed(3);
   p._shade.style.opacity=(blurAmt*0.40).toFixed(3);
   var hidden=op<0.04;
+  p.style.visibility=hidden?"hidden":"visible";
   p.style.pointerEvents=hidden?"none":"auto";
   if(p._hidden!==hidden){p._hidden=hidden;p.tabIndex=hidden?-1:0;
    p.setAttribute("aria-hidden",hidden?"true":"false")}
@@ -1251,7 +1248,7 @@ function htAnimate(){
  if(htAnim)cancelAnimationFrame(htAnim);
  var from=htRot,to=htTarget,dist=Math.abs(to-from);
  if(htReduced||dist<0.001){htRot=to;htAnim=null;htLayout();return}
- var dur=window.innerWidth<=760?Math.min(850,400+240*dist):Math.min(1600,680+430*dist),start=performance.now();
+ var dur=Math.min(1000,520+300*dist),start=performance.now();
  function frame(now){
   var t=Math.min(1,(now-start)/dur);
   var e=t*t*t*(t*(t*6-15)+10);                 /* smootherstep: gentle in/out */
