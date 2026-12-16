@@ -690,7 +690,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
  <div class="wrap hero-grid">
  <div>
   <div class="eyebrow">College Chowk · Mandian · Abbottabad</div>
-  <h1>ARYANA<span class="thin">PAK AFGHAN RESTAURANT</span></h1>
+  <h1><span id="titleHero">ARYANA</span><span class="thin" id="titleHeroSub">PAK AFGHAN RESTAURANT</span></h1>
   <p class="lede">All kinds of Pakistani &amp; Afghani dishes — Kabuli pulao under sweet carrots and raisins, charcoal Afghani tikka, Sobat Painda and slow-cooked karahi, served hot in the heart of Abbottabad.</p>
   <div class="chips">
    <span class="chip">★ <b>4.8</b> · 9,238 Foodpanda reviews</span>
@@ -709,7 +709,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></div>
 
 <section id="signatures"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">From the charcoal &amp; the deg</div><h2>Aryana Signatures</h2></div>
+ <div class="sec-head"><div><div class="eyebrow">From the charcoal &amp; the deg</div><h2 id="titleSignatures">Aryana Signatures</h2></div>
  <p>Ten signatures on the rotating half-table. Swipe, tap a side plate, or use the arrows — the dishes on the far side come around as the table turns.</p></div>
  <div class="ht-wrap">
   <div class="ht-stage" id="htStage">
@@ -734,13 +734,13 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="deals"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">For the whole dastarkhwan</div><h2>Platters &amp; Deals</h2></div>
+ <div class="sec-head"><div><div class="eyebrow">For the whole dastarkhwan</div><h2 id="titleDeals">Platters &amp; Deals</h2></div>
  <p>Family platters and BBQ deals built for sharing. Prices checked Dec 2026 — please confirm on WhatsApp before ordering.</p></div>
  <div class="deals" id="dealGrid"></div>
 </div></section>
 
 <section id="menu"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow" id="menuCount">65 dishes · 10 categories</div><h2>Full Menu</h2></div>
+ <div class="sec-head"><div><div class="eyebrow" id="menuCount">65 dishes · 10 categories</div><h2 id="titleMenu">Full Menu</h2></div>
  <p>Tap a category, add dishes to your cart, or order any single item. “From” is the starting price — variants confirm on WhatsApp.</p></div>
  <input class="search" id="search" type="search" placeholder="Search pulao, karahi, tikka, painda…" aria-label="Search the menu">
  <div class="tabs" id="tabs" role="tablist"></div>
@@ -749,7 +749,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="reviews"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">What Abbottabad says</div><h2>What People Say Best</h2></div>
+ <div class="sec-head"><div><div class="eyebrow">What Abbottabad says</div><h2 id="titleReviews">What People Say Best</h2></div>
  <p>Top reviews from Foodpanda — the highest-rated words from real Aryana orders, one by one.</p></div>
  <div class="rev-shell" id="revShell" aria-roledescription="carousel" aria-label="Top Foodpanda reviews">
   <div class="rev-rating">
@@ -834,7 +834,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="visit"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">Find us</div><h2>Visit Aryana</h2></div></div>
+ <div class="sec-head"><div><div class="eyebrow">Find us</div><h2 id="titleVisit">Visit Aryana</h2></div></div>
  <div class="visit">
   <div class="panel"><h3>Restaurant</h3>
    <div class="kv"><b>Address</b><span>College Chowk, UBL Bank 1st Floor, Tanoli Plaza, Mandian, Abbottabad 22011</span></div>
@@ -1007,6 +1007,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
   <button class="tab on" data-atab="orders">Orders<span class="new-badge" id="ordersBadge" hidden>0</span></button>
   <button class="tab" data-atab="settings">Restaurant Settings</button>
   <button class="tab" data-atab="menu">Menu &amp; Prices</button>
+  <button class="tab" data-atab="content">Page Content</button>
  </div>
  <div class="admin-body"><div class="admin-wrap">
   <div class="admin-pane on" id="pane-orders">
@@ -1049,6 +1050,23 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
     <button class="btn btn-ghost" id="editReset">Reset to Original Menu</button>
    </div>
    <p class="note">Save Menu updates the customer menu, deals and half-table slider immediately in this demo session.</p>
+  </div>
+  <div class="admin-pane" id="pane-content">
+   <p class="note">Edit every page title and media shown to customers. Save applies live.</p>
+   <div class="field"><label>Hero title</label><input id="ctHero"></div>
+   <div class="field"><label>Hero subtitle</label><input id="ctHeroSub"></div>
+   <div class="field"><label>Signatures title</label><input id="ctSignatures"></div>
+   <div class="field"><label>Platters &amp; Deals title</label><input id="ctDeals"></div>
+   <div class="field"><label>Full Menu title</label><input id="ctMenu"></div>
+   <div class="field"><label>Reviews title</label><input id="ctReviews"></div>
+   <div class="field"><label>Visit title</label><input id="ctVisit"></div>
+   <div class="field"><label>Hero image (poster, replaces video cover)</label><input id="ctPoster" type="file" accept="image/*"></div>
+   <div class="field"><label>Hero video (small MP4, under 3 MB)</label><input id="ctVideo" type="file" accept="video/mp4"></div>
+   <label class="check-row"><input type="checkbox" id="ctShowVideo"> Show hero video</label>
+   <label class="check-row"><input type="checkbox" id="ctShowSignatures"> Show Signatures section</label>
+   <label class="check-row"><input type="checkbox" id="ctShowDeals"> Show Platters &amp; Deals section</label>
+   <label class="check-row"><input type="checkbox" id="ctShowReviews"> Show Reviews section</label>
+   <div class="admin-actions"><button class="btn btn-ember" id="ctSave">Save Page Content</button></div>
   </div>
  </div></div>
 </div>
@@ -1913,7 +1931,7 @@ function openAdmin(){
  if($("pane-orders").classList.contains("on"))clearNewOrderAlerts();
 }
 $("adminClose").onclick=function(){$("adminPanel").classList.remove("on")};
-document.querySelectorAll("[data-atab]").forEach(function(b){b.onclick=function(){
+fillContent();document.querySelectorAll("[data-atab]").forEach(function(b){b.onclick=function(){
  document.querySelectorAll("[data-atab]").forEach(function(x){x.classList.toggle("on",x===b)});
  ["orders","settings","menu"].forEach(function(t){$("pane-"+t).classList.toggle("on",t===b.getAttribute("data-atab"))});
  if(b.getAttribute("data-atab")==="orders")clearNewOrderAlerts();
@@ -2373,7 +2391,7 @@ function pullOrders(first){
  }).catch(function(){sbBusy=false});
 }
 function pullSettingsMenu(){
- sbGet("settings").then(function(v){if(v){Object.assign(settings,v);applySettings();if($("setMinutes"))fillSettings()}}).catch(function(){});
+ sbGet("settings").then(function(v){if(v){Object.assign(settings,v);applySettings();applyContent();if($("setMinutes"))fillSettings()}}).catch(function(){});
  sbGet("menu").then(function(v){
   if(!v||!v.length)return;
   var imgByName={};
@@ -2425,6 +2443,53 @@ setInterval(function(){
  }
 })();
 
+
+/* Admin Page Content: titles, hero media, section show/hide */
+function contentCfg(){return settings.content||{}}
+function applyContent(){
+ var c=contentCfg();
+ var map={titleHero:c.hero,titleHeroSub:c.heroSub,titleSignatures:c.signatures,titleDeals:c.deals,titleMenu:c.menu,titleReviews:c.reviews,titleVisit:c.visit};
+ Object.keys(map).forEach(function(id){if(map[id]&&$(id))$(id).textContent=map[id]});
+ var v=$("heroVideo");
+ if(v){if(c.poster)v.poster=c.poster;if(c.video&&v.getAttribute("src")!==c.video){v.src=c.video}
+  v.style.display=c.showVideo===false?"none":"";}
+ [["signatures",c.showSignatures],["deals",c.showDeals],["reviews",c.showReviews]].forEach(function(pair){
+  var el=document.getElementById(pair[0]);if(el)el.style.display=pair[1]===false?"none":"";});
+}
+function fillContent(){
+ var c=contentCfg();
+ $("ctHero").value=c.hero||$("titleHero").textContent;
+ $("ctHeroSub").value=c.heroSub||$("titleHeroSub").textContent;
+ $("ctSignatures").value=c.signatures||$("titleSignatures").textContent;
+ $("ctDeals").value=c.deals||$("titleDeals").textContent;
+ $("ctMenu").value=c.menu||$("titleMenu").textContent;
+ $("ctReviews").value=c.reviews||$("titleReviews").textContent;
+ $("ctVisit").value=c.visit||$("titleVisit").textContent;
+ $("ctShowVideo").checked=c.showVideo!==false;
+ $("ctShowSignatures").checked=c.showSignatures!==false;
+ $("ctShowDeals").checked=c.showDeals!==false;
+ $("ctShowReviews").checked=c.showReviews!==false;
+}
+var ctPosterData="",ctVideoData="";
+function readFileData(input,cb){var f=input.files[0];if(!f)return;
+ if(f.size>3*1024*1024){toast("File too big — keep under 3 MB");return}
+ var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f)}
+$("ctPoster").addEventListener("change",function(){readFileData(this,function(d){ctPosterData=d;toast("Hero image ready — press Save")})});
+$("ctVideo").addEventListener("change",function(){readFileData(this,function(d){ctVideoData=d;toast("Hero video ready — press Save")})});
+$("ctSave").onclick=function(){
+ var c=contentCfg();
+ c.hero=$("ctHero").value.trim();c.heroSub=$("ctHeroSub").value.trim();
+ c.signatures=$("ctSignatures").value.trim();c.deals=$("ctDeals").value.trim();
+ c.menu=$("ctMenu").value.trim();c.reviews=$("ctReviews").value.trim();c.visit=$("ctVisit").value.trim();
+ c.showVideo=$("ctShowVideo").checked;c.showSignatures=$("ctShowSignatures").checked;
+ c.showDeals=$("ctShowDeals").checked;c.showReviews=$("ctShowReviews").checked;
+ if(ctPosterData)c.poster=ctPosterData;
+ if(ctVideoData)c.video=ctVideoData;
+ settings.content=c;applyContent();
+ if(typeof pushSettingsMenu==="function")pushSettingsMenu();
+ toast("Page content saved — live on the customer site");
+};
+applyContent();
 /* init */
 renderSlider();renderDeals();renderTabs();renderMenu();renderCart();applySettings();
 </script>
