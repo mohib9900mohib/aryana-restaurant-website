@@ -1933,7 +1933,7 @@ function openAdmin(){
 $("adminClose").onclick=function(){$("adminPanel").classList.remove("on")};
 fillContent();document.querySelectorAll("[data-atab]").forEach(function(b){b.onclick=function(){
  document.querySelectorAll("[data-atab]").forEach(function(x){x.classList.toggle("on",x===b)});
- ["orders","settings","menu"].forEach(function(t){$("pane-"+t).classList.toggle("on",t===b.getAttribute("data-atab"))});
+ ["orders","settings","menu","content"].forEach(function(t){$("pane-"+t).classList.toggle("on",t===b.getAttribute("data-atab"))});
  if(b.getAttribute("data-atab")==="orders")clearNewOrderAlerts();
 }});
 $("adminRefresh").onclick=function(){renderAdminOrders();clearNewOrderAlerts();toast("Orders refreshed")};
