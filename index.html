@@ -837,8 +837,8 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
  <div class="sec-head"><div><div class="eyebrow">Find us</div><h2 id="titleVisit">Visit Aryana</h2></div></div>
  <div class="visit">
   <div class="panel"><h3>Restaurant</h3>
-   <div class="kv"><b>Address</b><span>College Chowk, UBL Bank 1st Floor, Tanoli Plaza, Mandian, Abbottabad 22011</span></div>
-   <div class="kv"><b>Hours</b><span>Monday – Sunday · 11:00 AM – 11:30 PM</span></div>
+   <div class="kv"><b>Address</b><span id="visitAddress">College Chowk, UBL Bank 1st Floor, Tanoli Plaza, Mandian, Abbottabad 22011</span></div>
+   <div class="kv"><b>Hours</b><span id="visitHours">Monday – Sunday · 11:00 AM – 11:30 PM</span></div>
    <div class="kv"><b>Phone</b><a href="tel:+923359110000">0335-9110000</a></div>
    <div class="kv"><b>Services</b><span>Dine-in · Takeout · Delivery · Online booking</span></div>
    <div class="kv"><b>Rating</b><span>★ 4.8 · 9,238 Foodpanda reviews</span></div>
@@ -1066,7 +1066,14 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
    <label class="check-row"><input type="checkbox" id="ctShowSignatures"> Show Signatures section</label>
    <label class="check-row"><input type="checkbox" id="ctShowDeals"> Show Platters &amp; Deals section</label>
    <label class="check-row"><input type="checkbox" id="ctShowReviews"> Show Reviews section</label>
-   <div class="admin-actions"><button class="btn btn-ember" id="ctSave">Save Page Content</button></div>
+      <h3>Signatures rotation dishes</h3>
+   <p class="note">Same placement, your dishes: change each title or replace its picture.</p>
+   <div id="ctRotation"></div>
+   <h3>Visit section</h3>
+   <div class="field"><label>Address</label><input id="ctAddress"></div>
+   <div class="field"><label>Hours</label><input id="ctHours"></div>
+   <div class="field"><label>Phone / WhatsApp number</label><input id="ctPhone"></div>
+<div class="admin-actions"><button class="btn btn-ember" id="ctSave">Save Page Content</button></div>
   </div>
  </div></div>
 </div>
@@ -1212,7 +1219,7 @@ function renderSlider(){
  htList.forEach(function(s,i){
   var b=document.createElement("button");b.className="ht-plate";
   b.setAttribute("aria-label","Show "+(s.label||s.name));
-  var found=findItem(s.name),img=(found.item.img&&found.item.img!==DISH_IMG[s.name])?found.item.img:(s.plate||found.item.img||s.img);
+  var found=findItem(s.name),img=(found.item.img&&found.item.img!==DISH_IMG[s.name])?found.item.img:(s.plate||found.item.img||s.img);var _rot=(settings.content&&settings.content.rotation&&settings.content.rotation[i])||{};if(_rot.img)img=_rot.img;if(_rot.label)s.label=_rot.label;
   b.innerHTML='<span class="ht-disc"><span class="ht-dish">'
    +'<img class="sharp" src="'+esc(img)+'" alt="'+esc(s.label||s.name)+'" draggable="false" loading="lazy" decoding="async">'
    +'<img class="blur" src="'+esc(HT_BLUR[s.name]||img)+'" alt="" aria-hidden="true" draggable="false" loading="lazy" decoding="async">'
@@ -2488,6 +2495,42 @@ $("ctSave").onclick=function(){
  settings.content=c;applyContent();
  if(typeof pushSettingsMenu==="function")pushSettingsMenu();
  toast("Page content saved — live on the customer site");
+};
+
+/* Rotation + Visit editing */
+(function(){
+ var box=$("ctRotation");if(!box)return;
+ SIGS.forEach(function(sg,i){
+  var d=document.createElement("div");d.className="field";
+  d.innerHTML="<label>Rotation dish "+(i+1)+" title</label>";
+  var inp=document.createElement("input");inp.id="ctRotLabel"+i;inp.value=sg.label||sg.name;
+  var file=document.createElement("input");file.type="file";file.accept="image/*";file.id="ctRotImg"+i;
+  d.appendChild(inp);d.appendChild(file);box.appendChild(d);
+  file.addEventListener("change",function(){readFileData(file,function(data){
+   var c=contentCfg();c.rotation=c.rotation||[];c.rotation[i]=c.rotation[i]||{};c.rotation[i].img=data;
+   settings.content=c;toast("Dish picture ready — press Save Page Content")})});
+ });
+})();
+var _origCtSave=$("ctSave").onclick;
+$("ctSave").onclick=function(){
+ var c=contentCfg();c.rotation=c.rotation||[];
+ SIGS.forEach(function(sg,i){c.rotation[i]=c.rotation[i]||{};
+  var v=$("ctRotLabel"+i).value.trim();if(v)c.rotation[i].label=v});
+ c.address=$("ctAddress").value.trim();c.hours=$("ctHours").value.trim();c.phone=$("ctPhone").value.trim();
+ settings.content=c;_origCtSave();applyContent();renderSlider();
+};
+var _origApplyContent=applyContent;
+applyContent=function(){_origApplyContent();var c=contentCfg();
+ if(c.address&&$("visitAddress"))$("visitAddress").textContent=c.address;
+ if(c.hours&&$("visitHours"))$("visitHours").textContent=c.hours;
+};
+var _origFillContent=fillContent;
+fillContent=function(){_origFillContent();var c=contentCfg();
+ if($("ctAddress"))$("ctAddress").value=c.address||$("visitAddress").textContent;
+ if($("ctHours"))$("ctHours").value=c.hours||$("visitHours").textContent;
+ if($("ctPhone"))$("ctPhone").value=c.phone||"0335-9110000";
+ SIGS.forEach(function(sg,i){var el=$("ctRotLabel"+i);
+  if(el)el.value=(c.rotation&&c.rotation[i]&&c.rotation[i].label)||sg.label||sg.name});
 };
 applyContent();
 /* init */
