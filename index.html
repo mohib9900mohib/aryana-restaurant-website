@@ -709,8 +709,8 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></div>
 
 <section id="signatures"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">From the charcoal &amp; the deg</div><h2 id="titleSignatures">Aryana Signatures</h2></div>
- <p>Ten signatures on the rotating half-table. Swipe, tap a side plate, or use the arrows — the dishes on the far side come around as the table turns.</p></div>
+ <div class="sec-head"><div><div class="eyebrow" id="eyeSignatures">From the charcoal &amp; the deg</div><h2 id="titleSignatures">Aryana Signatures</h2></div>
+ <p id="descSignatures">Ten signatures on the rotating half-table. Swipe, tap a side plate, or use the arrows — the dishes on the far side come around as the table turns.</p></div>
  <div class="ht-wrap">
   <div class="ht-stage" id="htStage">
    <div id="htPlates"></div>
@@ -734,14 +734,14 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="deals"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">For the whole dastarkhwan</div><h2 id="titleDeals">Platters &amp; Deals</h2></div>
- <p>Family platters and BBQ deals built for sharing. Prices checked Dec 2026 — please confirm on WhatsApp before ordering.</p></div>
+ <div class="sec-head"><div><div class="eyebrow" id="eyeDeals">For the whole dastarkhwan</div><h2 id="titleDeals">Platters &amp; Deals</h2></div>
+ <p id="descDeals">Family platters and BBQ deals built for sharing. Prices checked Dec 2026 — please confirm on WhatsApp before ordering.</p></div>
  <div class="deals" id="dealGrid"></div>
 </div></section>
 
 <section id="menu"><div class="wrap">
  <div class="sec-head"><div><div class="eyebrow" id="menuCount">65 dishes · 10 categories</div><h2 id="titleMenu">Full Menu</h2></div>
- <p>Tap a category, add dishes to your cart, or order any single item. “From” is the starting price — variants confirm on WhatsApp.</p></div>
+ <p id="descMenu">Tap a category, add dishes to your cart, or order any single item. “From” is the starting price — variants confirm on WhatsApp.</p></div>
  <input class="search" id="search" type="search" placeholder="Search pulao, karahi, tikka, painda…" aria-label="Search the menu">
  <div class="tabs" id="tabs" role="tablist"></div>
  <div class="menu-grid" id="menuGrid"></div>
@@ -749,8 +749,8 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="reviews"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">What Abbottabad says</div><h2 id="titleReviews">What People Say Best</h2></div>
- <p>Top reviews from Foodpanda — the highest-rated words from real Aryana orders, one by one.</p></div>
+ <div class="sec-head"><div><div class="eyebrow" id="eyeReviews">What Abbottabad says</div><h2 id="titleReviews">What People Say Best</h2></div>
+ <p id="descReviews">Top reviews from Foodpanda — the highest-rated words from real Aryana orders, one by one.</p></div>
  <div class="rev-shell" id="revShell" aria-roledescription="carousel" aria-label="Top Foodpanda reviews">
   <div class="rev-rating">
    <div class="rev-score"><span class="rev-star" aria-hidden="true">★</span>4.8</div>
@@ -834,7 +834,7 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
 </div></section>
 
 <section id="visit"><div class="wrap">
- <div class="sec-head"><div><div class="eyebrow">Find us</div><h2 id="titleVisit">Visit Aryana</h2></div></div>
+ <div class="sec-head"><div><div class="eyebrow" id="eyeVisit">Find us</div><h2 id="titleVisit">Visit Aryana</h2></div></div>
  <div class="visit">
   <div class="panel"><h3>Restaurant</h3>
    <div class="kv"><b>Address</b><span id="visitAddress">College Chowk, UBL Bank 1st Floor, Tanoli Plaza, Mandian, Abbottabad 22011</span></div>
@@ -1073,6 +1073,15 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
    <div class="field"><label>Address</label><input id="ctAddress"></div>
    <div class="field"><label>Hours</label><input id="ctHours"></div>
    <div class="field"><label>Phone / WhatsApp number</label><input id="ctPhone"></div>
+   <h3>Section labels &amp; descriptions</h3>
+   <div class="field"><label>Signatures label</label><input id="ctEyeSignatures"></div>
+   <div class="field"><label>Signatures description</label><input id="ctDescSignatures"></div>
+   <div class="field"><label>Deals label</label><input id="ctEyeDeals"></div>
+   <div class="field"><label>Deals description</label><input id="ctDescDeals"></div>
+   <div class="field"><label>Menu description</label><input id="ctDescMenu"></div>
+   <div class="field"><label>Reviews label</label><input id="ctEyeReviews"></div>
+   <div class="field"><label>Reviews description</label><input id="ctDescReviews"></div>
+   <div class="field"><label>Visit label</label><input id="ctEyeVisit"></div>
 <div class="admin-actions"><button class="btn btn-ember" id="ctSave">Save Page Content</button></div>
   </div>
  </div></div>
@@ -2532,6 +2541,21 @@ fillContent=function(){_origFillContent();var c=contentCfg();
  SIGS.forEach(function(sg,i){var el=$("ctRotLabel"+i);
   if(el)el.value=(c.rotation&&c.rotation[i]&&c.rotation[i].label)||sg.label||sg.name});
 };
+
+/* Section labels/descriptions editing */
+var CT_TEXT=[["eyeSignatures","ctEyeSignatures"],["descSignatures","ctDescSignatures"],
+["eyeDeals","ctEyeDeals"],["descDeals","ctDescDeals"],["descMenu","ctDescMenu"],
+["eyeReviews","ctEyeReviews"],["descReviews","ctDescReviews"],["eyeVisit","ctEyeVisit"]];
+var _apply2=applyContent;
+applyContent=function(){_apply2();var c=contentCfg();c.text=c.text||{};
+ CT_TEXT.forEach(function(pair){if(c.text[pair[0]]&&$(pair[0]))$(pair[0]).textContent=c.text[pair[0]]})};
+var _fill2=fillContent;
+fillContent=function(){_fill2();var c=contentCfg();c.text=c.text||{};
+ CT_TEXT.forEach(function(pair){if($(pair[1])&&$(pair[0]))$(pair[1]).value=c.text[pair[0]]||$(pair[0]).textContent})};
+var _save2=$("ctSave").onclick;
+$("ctSave").onclick=function(){var c=contentCfg();c.text=c.text||{};
+ CT_TEXT.forEach(function(pair){if($(pair[1]))c.text[pair[0]]=$(pair[1]).value.trim()});
+ settings.content=c;_save2();applyContent()};
 applyContent();
 /* init */
 renderSlider();renderDeals();renderTabs();renderMenu();renderCart();applySettings();
