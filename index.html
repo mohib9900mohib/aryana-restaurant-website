@@ -232,6 +232,13 @@ footer{margin-top:60px;border-top:1px solid var(--line);background:rgba(22,18,16
 .ht-plate{will-change:transform,opacity;backface-visibility:hidden;transition:transform .68s cubic-bezier(.22,.61,.21,1),opacity .68s ease}
 .ht-plate img{backface-visibility:hidden}
 </style>
+<style id="admin-layout">
+@media(min-width:900px){
+ #pane-orders.on{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:18px;align-items:start}
+ #newOrderBanner{grid-column:1/-1}
+ #adminOrderDetail{position:sticky;top:12px}
+}
+</style>
 </head>
 <style>
 /* Rotating half-table: dark elegant table, blurred vibrant backdrop, black plates.
@@ -2344,7 +2351,7 @@ function pullOrders(first){
    var lo=byId[so.id];
    if(!lo){
     orders.push(so);changed=true;
-    if(!first&&mine.indexOf(so.id)<0&&so.status==="New")onNewOrder(so);
+    if(!first&&so.status==="New"&&(mine.indexOf(so.id)<0||adminAuthed))onNewOrder(so);
    }else{
     var was=lo.status,unseen=lo.unseen;
     Object.assign(lo,so);lo.unseen=unseen;
