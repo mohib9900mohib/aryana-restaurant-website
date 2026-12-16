@@ -1082,6 +1082,8 @@ html.is-scrolling .add::after,html.is-scrolling .float-wa::after{animation-play-
    <div class="field"><label>Reviews label</label><input id="ctEyeReviews"></div>
    <div class="field"><label>Reviews description</label><input id="ctDescReviews"></div>
    <div class="field"><label>Visit label</label><input id="ctEyeVisit"></div>
+   <h3>Reviews (each review)</h3><div id="ctReviewsList"></div>
+   <h3>Questions &amp; Answers</h3><div id="ctFaqList"></div>
 <div class="admin-actions"><button class="btn btn-ember" id="ctSave">Save Page Content</button></div>
   </div>
  </div></div>
@@ -2556,6 +2558,44 @@ var _save2=$("ctSave").onclick;
 $("ctSave").onclick=function(){var c=contentCfg();c.text=c.text||{};
  CT_TEXT.forEach(function(pair){if($(pair[1]))c.text[pair[0]]=$(pair[1]).value.trim()});
  settings.content=c;_save2();applyContent()};
+
+/* Reviews + FAQ editing */
+(function(){
+ var rb=$("ctReviewsList"),fb=$("ctFaqList");
+ document.querySelectorAll(".rev-slide .rev-text").forEach(function(el,i){
+  var d=document.createElement("div");d.className="field";
+  d.innerHTML="<label>Review "+(i+1)+"</label>";
+  var t=document.createElement("input");t.id="ctRevText"+i;t.value=el.textContent;
+  var n=document.createElement("input");n.id="ctRevName"+i;
+  var nameEl=document.querySelectorAll(".rev-slide .rev-name")[i];
+  n.value=nameEl?nameEl.textContent:"";n.placeholder="Reviewer name";
+  d.appendChild(t);d.appendChild(n);rb.appendChild(d);
+ });
+ document.querySelectorAll("details").forEach(function(el,i){
+  var d=document.createElement("div");d.className="field";
+  d.innerHTML="<label>Question "+(i+1)+"</label>";
+  var q=document.createElement("input");q.id="ctFaqQ"+i;q.value=el.querySelector("summary").textContent;
+  var a=document.createElement("input");a.id="ctFaqA"+i;a.value=el.querySelector("p").textContent;
+  d.appendChild(q);d.appendChild(a);fb.appendChild(d);
+ });
+})();
+var _apply3=applyContent;
+applyContent=function(){_apply3();var c=contentCfg();
+ (c.reviewsList||[]).forEach(function(r,i){
+  var t=document.querySelectorAll(".rev-slide .rev-text")[i];
+  var n=document.querySelectorAll(".rev-slide .rev-name")[i];
+  if(t&&r.text)t.textContent=r.text;if(n&&r.name)n.textContent=r.name;});
+ (c.faq||[]).forEach(function(f,i){var el=document.querySelectorAll("details")[i];if(!el)return;
+  if(f.q)el.querySelector("summary").textContent=f.q;
+  if(f.a)el.querySelector("p").textContent=f.a;});
+};
+var _save3=$("ctSave").onclick;
+$("ctSave").onclick=function(){var c=contentCfg();c.reviewsList=[];c.faq=[];
+ document.querySelectorAll(".rev-slide .rev-text").forEach(function(el,i){
+  c.reviewsList[i]={text:$("ctRevText"+i).value.trim(),name:$("ctRevName"+i).value.trim()}});
+ document.querySelectorAll("details").forEach(function(el,i){
+  c.faq[i]={q:$("ctFaqQ"+i).value.trim(),a:$("ctFaqA"+i).value.trim()}});
+ settings.content=c;_save3();applyContent()};
 applyContent();
 /* init */
 renderSlider();renderDeals();renderTabs();renderMenu();renderCart();applySettings();
