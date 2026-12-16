@@ -2596,6 +2596,61 @@ $("ctSave").onclick=function(){var c=contentCfg();c.reviewsList=[];c.faq=[];
  document.querySelectorAll("details").forEach(function(el,i){
   c.faq[i]={q:$("ctFaqQ"+i).value.trim(),a:$("ctFaqA"+i).value.trim()}});
  settings.content=c;_save3();applyContent()};
+
+/* Inline website editor: admin edits the real page, then saves */
+(function(){
+ var bar=document.createElement("div");
+ bar.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;display:none;gap:10px";
+ bar.innerHTML='<button id="inlineEditBtn" style="background:#f06423;color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)">✏️ Edit Website</button>'
+  +'<button id="inlineSaveBtn" style="display:none;background:#16a34a;color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:700">Save Changes</button>'
+  +'<button id="inlineCancelBtn" style="display:none;background:#333;color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:700">Cancel</button>';
+ document.body.appendChild(bar);
+ var SEL="h1,h2,h3,.eyebrow,.sec-head p,.rev-text,.rev-name,.kv span,footer p,.hero p,.chip,.price,.ht-price,.ht-desc,.card p,summary,details p";
+ function els(){return Array.prototype.slice.call(document.querySelectorAll(SEL))}
+ function applyInline(){
+  var c=contentCfg(),map=c.inline||{};
+  els().forEach(function(el,i){if(map[i])el.textContent=map[i]});
+  (c.inlineImgs||[]).forEach(function(src,i){
+   var img=document.querySelectorAll("img")[i];if(img&&src)img.src=src});
+ }
+ var _a=applyContent;applyContent=function(){_a();applyInline()};
+ setInterval(function(){bar.style.display=adminAuthed?"flex":"none"},1000);
+ var editing=false;
+ document.getElementById("inlineEditBtn").onclick=function(){
+  editing=true;
+  document.getElementById("inlineSaveBtn").style.display="";
+  document.getElementById("inlineCancelBtn").style.display="";
+  this.style.display="none";
+  els().forEach(function(el){el.contentEditable="true";
+   el.style.outline="2px dashed rgba(240,100,35,.8)";el.style.outlineOffset="3px"});
+  document.querySelectorAll("img").forEach(function(img){
+   img.style.outline="2px dashed rgba(240,100,35,.8)";img.style.cursor="pointer";
+   img.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+    var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+    inp.onchange=function(){readFileData(inp,function(d){img.src=d;img.dataset.newSrc=d})};
+    inp.click()}});
+  toast("Edit mode: tap any text or picture, then Save Changes");
+ };
+ function stopEdit(){
+  editing=false;
+  document.getElementById("inlineSaveBtn").style.display="none";
+  document.getElementById("inlineCancelBtn").style.display="none";
+  document.getElementById("inlineEditBtn").style.display="";
+  els().forEach(function(el){el.contentEditable="false";el.style.outline=""});
+  document.querySelectorAll("img").forEach(function(img){img.style.outline="";img.onclick=null});
+ }
+ document.getElementById("inlineSaveBtn").onclick=function(){
+  var c=contentCfg();c.inline=c.inline||{};c.inlineImgs=c.inlineImgs||[];
+  els().forEach(function(el,i){c.inline[i]=el.textContent.trim()});
+  document.querySelectorAll("img").forEach(function(img,i){
+   if(img.dataset.newSrc)c.inlineImgs[i]=img.dataset.newSrc});
+  settings.content=c;
+  if(typeof pushSettingsMenu==="function")pushSettingsMenu();
+  stopEdit();toast("Website changes saved — live for customers");
+ };
+ document.getElementById("inlineCancelBtn").onclick=function(){stopEdit();location.reload()};
+ applyInline();
+})();
 applyContent();
 /* init */
 renderSlider();renderDeals();renderTabs();renderMenu();renderCart();applySettings();
